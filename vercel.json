@@ -1,0 +1,25 @@
+{
+  "framework": "vite",
+  "regions": ["fra1"],
+  "functions": {
+    "api/clock.js": {
+      "experimentalTriggers": [
+        { "type": "queue/v2beta", "topic": "only-moments", "retryAfterSeconds": 30, "maxDeliveries": 6 }
+      ]
+    }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'"
+        },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(self), microphone=(), geolocation=()" }
+      ]
+    }
+  ]
+}

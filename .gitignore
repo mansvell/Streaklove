@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+.env*
+*.log
+.DS_Store
+Activation*.txt
+*.zip
+v1/
