@@ -1,0 +1,542 @@
+/* Accueil */
+.scores,
+.scores > div,
+.scores strong,
+.touchStatus,
+.given,
+.jump,
+.shareNote,
+.visit,
+.place,
+.mapCenter,
+.fireworks span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.scores {
+  margin-top: 18px;
+  gap: 10px;
+}
+.scores > div {
+  border: 1px solid #efd9bf;
+  background: #fffdf7dd;
+  min-width: 0;
+  padding: 7px 12px;
+  border-radius: 14px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.scores span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scores strong,
+.given {
+  color: #8e5307;
+  gap: 5px;
+  font-weight: 680;
+  white-space: nowrap;
+}
+.scores svg.lucide,
+.given svg.lucide {
+  stroke: #ad620c;
+  fill: #ffd671;
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.55;
+}
+.scores + .heroActions {
+  margin-top: 17px;
+}
+.painting {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background: var(--base);
+}
+.art0 {
+  --base: #6947d7;
+  --left: #3448c5;
+  --top: #fb7cd9;
+  --right: #a49aff;
+  --bottom: #ee3768;
+  --mid: #ffa3cb;
+}
+.art1 {
+  --base: #f76f61;
+  --left: #d32658;
+  --top: #ffcb90;
+  --right: #faad50;
+  --bottom: #fb3d39;
+  --mid: #ffc6ab;
+}
+.art2 {
+  --base: #388fd2;
+  --left: #2763c2;
+  --top: #65edda;
+  --right: #23a7b3;
+  --bottom: #4859c3;
+  --mid: #88e8ff;
+}
+.painting::before,
+.painting::after {
+  position: absolute;
+  inset: -45%;
+  mask-image: radial-gradient(ellipse, #000 44%, transparent 71%);
+  z-index: -1;
+  content: '';
+  background:
+    radial-gradient(ellipse at 32% 24%, var(--left) 5%, transparent 42%),
+    radial-gradient(ellipse at 63% 65%, var(--top) 2%, transparent 38%),
+    radial-gradient(ellipse at 79% 26%, var(--right) 8%, transparent 45%),
+    radial-gradient(ellipse at 34% 72%, var(--bottom) 9%, transparent 40%);
+  animation: drift 10s ease-in-out infinite alternate;
+}
+.painting::after {
+  background:
+    radial-gradient(ellipse at 62% 66%, var(--mid), transparent 29%),
+    radial-gradient(ellipse at 33% 24%, var(--top), transparent 40%);
+  opacity: 0.84;
+  animation: swirl 16s linear infinite;
+}
+.art1:before {
+  animation-delay: -5s;
+}
+.art2:before {
+  animation-delay: -9s;
+}
+.art1:after {
+  animation-delay: -11s;
+}
+.art2:after {
+  animation-delay: -5s;
+}
+@keyframes drift {
+  from {
+    transform: translate(-9%, -12%) rotate(-12deg);
+  }
+  to {
+    transform: translate(11%, 9%) rotate(35deg) scale(1.2);
+  }
+}
+@keyframes swirl {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ripple,
+.ripple:before,
+.ripple:after {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  border: 1px solid #ffffff5e;
+}
+.ripple {
+  height: 82%;
+  display: grid;
+  place-items: center;
+  animation: orbit 14s linear infinite;
+}
+.ripple:before {
+  content: '';
+  height: 131%;
+  border-color: #ffffff30;
+}
+.ripple:after {
+  content: '';
+  width: 5%;
+  top: -2.5%;
+  background: #fff;
+  box-shadow: 0 0 15px #ffffffca;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.centerIcon {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  height: 52%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ffffffa1;
+  background: linear-gradient(140deg, #ffffff70, #ffffff10);
+  color: white;
+  box-shadow:
+    0 6px 20px #50144613,
+    inset 0 2px 6px #ffffff50;
+}
+.centerIcon svg.lucide {
+  height: 54%;
+  width: 54%;
+  stroke-width: 1.45;
+  filter: drop-shadow(0 1px 5px #69064426);
+}
+.parcel {
+  place-items: center;
+}
+.parcel svg.lucide {
+  width: 72px !important;
+  height: 72px !important;
+  padding: 17px;
+  background: #a4233440;
+  border: 1px solid #fffa;
+}
+.touchStatus {
+  justify-content: center;
+  text-align: center;
+  margin: 20px auto 10px;
+  color: #a91b37;
+  font-weight: 550;
+  font-size: 15px;
+}
+.touchLegend span:last-child i,
+.legend i.theirs {
+  background: #7744b4;
+}
+.legend i.theirs {
+  background: #4966b2;
+}
+.touchGuide {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+/* Calendrier */
+.monthPanel .legend i:not(.sent),
+.days button:not(.selected) small i:not(.sent) {
+  background: #7057b6;
+}
+.days button.past:not(.selected) {
+  color: #897e80;
+}
+.days small i {
+  width: 6px;
+  height: 6px;
+}
+.days button.today:not(.selected) {
+  font-weight: 680;
+  color: var(--rose);
+}
+.monthPanel .legend {
+  justify-content: space-between;
+}
+.monthPanel .legend button {
+  min-height: 36px;
+}
+.agenda .between {
+  gap: 10px;
+}
+.filters {
+  display: flex;
+  gap: 2px;
+  background: #f8f3f2;
+  border-radius: 15px;
+  padding: 4px;
+}
+.filters button {
+  flex: 1 0 auto;
+  padding: 10px 3px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--muted);
+}
+.filters button[aria-pressed='true'] {
+  color: var(--rose);
+  background: white;
+  box-shadow: 0 1px 5px #64163a16;
+}
+.filters b {
+  font-size: 0.8em;
+  margin-left: 4px;
+  color: white;
+  background: var(--rose);
+  padding: 1px 5px;
+  border-radius: 12px;
+}
+.agenda .empty,
+.history .empty {
+  background: #fff8f6;
+  padding: 24px 12px;
+  border-radius: 16px;
+}
+.agenda .empty .textBtn {
+  min-height: 32px;
+}
+.jump {
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--rose);
+  border-block: 1px solid var(--line);
+}
+dialog.wide {
+  width: min(920px, 95vw);
+  max-height: 97dvh;
+}
+.wide .inside {
+  padding: 18px 22px 24px;
+}
+.wide .title {
+  margin-bottom: 12px;
+}
+.photoButton {
+  width: 100%;
+  display: block;
+  position: relative;
+}
+.photoButton span,
+.photoBar button.round {
+  background: #1a1016ab;
+  color: white;
+  border: 1px solid #ffffff70;
+  backdrop-filter: blur(8px);
+  padding: 11px;
+  border-radius: 50%;
+}
+.photoButton span {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+}
+.wide .reveal video,
+.wide .reveal img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 69dvh;
+  object-fit: contain;
+  background: #170f12;
+  border-radius: 13px;
+}
+dialog.lightbox {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #0e090b;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  overflow: hidden;
+}
+.lightbox .photoScroll {
+  height: 100%;
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.lightbox .photoScroll img {
+  height: 100%;
+  width: 100%;
+  max-height: none;
+  border-radius: 0;
+  cursor: zoom-in;
+}
+.lightbox .photoScroll img.zoomed {
+  height: auto;
+  min-height: 100%;
+  width: 220%;
+  max-width: none;
+  cursor: zoom-out;
+}
+.photoBar {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 10px;
+  right: 18px;
+  top: max(env(safe-area-inset-top), 18px);
+}
+.given {
+  justify-content: center;
+  font-size: 14px;
+}
+.rate {
+  width: min(100%, 520px);
+  margin: 0 auto;
+}
+.rate .between span {
+  color: #985805;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.rate .primary {
+  padding: 10px 18px;
+  font-size: 14px;
+  min-height: 40px;
+}
+.rate small {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+}
+.coinRow {
+  display: flex;
+  gap: 3px;
+  margin: 6px 0;
+}
+.coinRow button {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  min-height: 50px;
+}
+.coinRow span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 39px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #765636;
+  border: 1px solid #e8d6bb;
+  background: #fffaf0;
+  box-shadow: 0 2px 0 #e4d1aa;
+  font-size: 14px;
+  font-weight: 620;
+  transition: background 0.22s;
+}
+.coinRow button.lit span {
+  background: linear-gradient(140deg, #fff1ad, #f7ad28);
+  color: #773809;
+  box-shadow:
+    0 2px 0 #bb681d,
+    inset 0 0 0 2px #ffe58f;
+  border-color: #dfa136;
+}
+.coinRow button[aria-pressed='true'] span {
+  transform: translateY(-3px);
+}
+@media (max-width: 870px) {
+  .calendarPage .columns {
+    max-width: 610px;
+    margin: auto;
+  }
+  .calendarPage .days button {
+    aspect-ratio: auto;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .monthPanel .days {
+    margin: 6px 0 3px;
+    gap: 2px;
+  }
+  .monthPanel .legend {
+    margin-top: 6px;
+    gap: 5px;
+  }
+  .wide .inside {
+    padding: 14px 14px max(20px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 650px) {
+  .calendarPage h1 {
+    font-size: clamp(36px, 10.8vw, 48px);
+  }
+  .calendarPage .sectionTitle:first-child,
+  .explore .sectionTitle:first-child {
+    margin-bottom: 13px;
+    gap: 11px;
+  }
+  .calendarPage .sectionTitle:first-child button,
+  .explore .sectionTitle:first-child button {
+    width: 100%;
+    min-height: 45px;
+  }
+  .calendarPage .sectionTitle p {
+    display: none;
+  }
+  .monthPanel.panel,
+  .agenda.panel {
+    padding: 12px;
+  }
+  .calendarPage .days button {
+    height: clamp(37px, 10vw, 46px);
+  }
+  .calendarPage .days button small {
+    bottom: 4px;
+  }
+  .filters button {
+    font-size: 12px;
+    padding: 10px 2px;
+  }
+  .filters b {
+    margin-left: 2px;
+  }
+  .agenda {
+    gap: 12px;
+  }
+  .monthPanel .legend button {
+    font-size: 13px;
+  }
+  .agenda .empty {
+    padding: 14px 9px;
+  }
+  .calendarPage .days span {
+    padding: 5px 0;
+  }
+  .scores {
+    margin-top: 12px;
+    gap: 6px;
+  }
+  .scores > div {
+    font-size: 13px;
+    gap: 6px;
+    padding: 6px 10px;
+  }
+  dialog.wide {
+    width: 100%;
+    margin: auto 0 0;
+  }
+  .wide .reveal {
+    margin-inline: -14px;
+  }
+  .wide .reveal img,
+  .wide .reveal video {
+    border-radius: 0;
+  }
+  .wide .reveal p {
+    padding: 12px 14px 0;
+  }
+  .rate .textBtn {
+    font-size: 13px;
+  }
+  .rate small {
+    font-size: 11px;
+  }
+  .shareNote {
+    font-size: 12px;
+    align-items: start;
+  }
+  .shareNote svg.lucide {
+    width: 16px;
+  }
+  .explore .legend {
+    flex-wrap: wrap;
+  }
+  .touchStatus {
+    font-size: 14px;
+  }
+  .coinRow span {
+    font-size: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .painting::before,
+  .painting::after,
+  .ripple {
+    animation: none;
+  }
+}
