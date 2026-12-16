@@ -1,0 +1,390 @@
+.edit-name,
+.entry.info .report-item {
+  margin-left: auto;
+}
+.person > div {
+  min-width: 0;
+}
+.report-item,
+.admin-symbol,
+.mod-icon,
+.mod-actions,
+.mod-stats span,
+.mod-privacy,
+.mod-tabs,
+.mod-tabs button,
+.mod-flag,
+.mod-row,
+.mod-empty,
+.mod-date {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.report-item {
+  color: var(--muted);
+  justify-content: center;
+  min-height: 36px;
+  width: 36px;
+  flex-shrink: 0;
+  border-radius: 20px;
+  font-size: 14px;
+}
+.report-item.full {
+  width: 100%;
+  min-height: 44px;
+}
+.report-item svg.lucide,
+.mod-flag svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.report-item:hover,
+.mod-delete:hover {
+  background: #ffedef;
+  color: var(--rose);
+}
+.admin-gate {
+  max-width: 418px;
+  margin: clamp(24px, 8vh, 96px) auto 48px;
+  gap: 20px;
+}
+.admin-gate h1,
+.mod-head h1 {
+  font-size: clamp(37px, 5.5vw, 52px);
+}
+.admin-gate small {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.admin-symbol {
+  border-radius: 18px;
+  width: 54px;
+  height: 54px;
+  justify-content: center;
+  background: #fff0f2;
+  color: var(--rose);
+}
+.admin-symbol svg.lucide {
+  width: 27px;
+  height: 27px;
+}
+.admin-board {
+  max-width: 900px;
+  margin: 12px auto 64px;
+}
+.mod-head {
+  margin-bottom: 26px;
+}
+.mod-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 22px 0;
+  border: 1px solid var(--line);
+  border-radius: 21px;
+}
+.mod-stats > div {
+  border-right: 1px solid var(--line);
+  padding-left: clamp(15px, 3vw, 34px);
+}
+.mod-stats > div:last-child {
+  border: 0;
+}
+.mod-stats span {
+  color: var(--muted);
+  font-size: 14px;
+}
+.mod-stats span svg.lucide {
+  color: var(--rose);
+  width: 18px;
+}
+.mod-stats b {
+  display: block;
+  font-size: 30px;
+  font-weight: 540;
+  line-height: 1.2;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.mod-privacy {
+  margin: 16px 0 30px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mod-privacy svg.lucide {
+  width: 17px;
+}
+.mod-tabs {
+  gap: 26px;
+  border-bottom: 1px solid var(--line);
+  overflow: auto;
+  scrollbar-width: none;
+  scroll-margin-top: 28px;
+}
+.mod-tabs button {
+  font-size: 15px;
+  font-weight: 550;
+  color: var(--muted);
+  padding: 12px 0;
+  border-bottom: 2px solid transparent;
+}
+.mod-tabs button[aria-pressed='true'] {
+  color: var(--rose);
+  border-color: currentColor;
+}
+.mod-tabs b {
+  background: #ffebed;
+  color: var(--rose);
+  border-radius: 15px;
+  min-width: 20px;
+  padding: 2px 6px;
+  font-size: 12px;
+}
+.mod-filters {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.mod-filters label {
+  min-width: 0;
+}
+.mod-search {
+  position: relative;
+  flex: 1 1 270px;
+}
+.mod-search svg {
+  position: absolute;
+  top: 14px;
+  left: 13px;
+  color: var(--muted);
+}
+.mod-filters select,
+.mod-filters input:not([hidden]),
+.mod-date {
+  margin: 0;
+  background: #fff;
+  border-radius: 14px;
+}
+.mod-filters .mod-search input[type='search'] {
+  padding-left: 40px;
+}
+.mod-filters select {
+  width: auto;
+  flex: 1 0 155px;
+  max-width: 215px;
+}
+.mod-date {
+  border: 1px solid #e5dada;
+  padding-left: 13px;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 14px;
+  flex: 1 0 190px;
+}
+.mod-date input[type='date']:not([hidden]) {
+  border: 0;
+  min-height: 46px;
+  padding: 6px;
+  max-width: 160px;
+}
+.mod-count {
+  min-height: 32px;
+  margin-top: 14px;
+}
+.mod-count .textBtn {
+  font-size: 13px;
+}
+.mod-list[aria-busy='true'] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.mod-row {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  gap: 15px;
+}
+.mod-icon {
+  width: 42px;
+  height: 42px;
+  justify-content: center;
+  flex: none;
+  border-radius: 15px;
+  background: #fff1f1;
+  color: var(--rose);
+}
+.mod-icon.mod-kind-media {
+  background: #f1edfc;
+  color: #6942a1;
+}
+.mod-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  flex: 1;
+  font-size: 15px;
+}
+.mod-info > strong > span {
+  font-weight: 400;
+  color: #5e4d50;
+}
+.mod-info small {
+  display: block;
+  font-size: 13px;
+  margin-top: 3px;
+}
+.mod-info .textBtn,
+.mod-preview,
+.mod-flag {
+  margin-top: 7px;
+  font-size: 14px;
+}
+.mod-flag {
+  color: #a73526;
+  flex-wrap: wrap;
+}
+.mod-flag button {
+  text-decoration: underline;
+  padding: 4px;
+}
+.mod-delete {
+  color: var(--rose);
+  flex: none;
+}
+.mod-delete svg.lucide {
+  width: 18px;
+}
+.mod-empty {
+  justify-content: center;
+  padding: 46px 8px;
+}
+.mod-pages {
+  margin: 24px 0;
+}
+@media (max-width: 620px) {
+  .mod-head {
+    margin-bottom: 18px;
+  }
+  .mod-actions {
+    gap: 4px;
+  }
+  .mod-head h1 {
+    font-size: clamp(30px, 8.6vw, 42px);
+  }
+  .mod-actions .round {
+    width: 36px;
+    height: 36px;
+  }
+  .mod-stats {
+    padding: 16px 0;
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 16px;
+  }
+  .mod-stats > div {
+    padding-left: 18px;
+  }
+  .mod-stats > div:nth-child(2) {
+    border: 0;
+  }
+  .mod-stats b {
+    font-size: 24px;
+    margin-top: 3px;
+  }
+  .mod-privacy {
+    margin: 12px 0 16px;
+  }
+  .mod-tabs {
+    gap: 16px;
+  }
+  .mod-tabs button {
+    font-size: 14px;
+    gap: 4px;
+  }
+  .mod-row {
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .mod-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+  .mod-icon svg.lucide {
+    width: 16px;
+  }
+  .mod-filters {
+    gap: 8px;
+    margin: 15px 0;
+  }
+  .mod-filters select,
+  .mod-date {
+    flex: 1 1 45%;
+    min-width: 0;
+    max-width: none;
+    padding-left: 9px;
+  }
+  .mod-filters select {
+    padding-right: 7px;
+  }
+  .mod-date {
+    font-size: 0;
+    gap: 0;
+  }
+  .mod-search {
+    flex-basis: 100%;
+  }
+  .mod-date input[type='date']:not([hidden]) {
+    font-size: 16px;
+    padding: 3px;
+    max-width: 100%;
+  }
+  .mod-info > strong > span {
+    display: block;
+  }
+  .mod-row .textBtn {
+    font-size: 13px;
+  }
+}
+@media (max-width: 380px) {
+  .mod-tabs {
+    gap: 10px;
+  }
+  .mod-tabs button {
+    font-size: 13px;
+  }
+  .mod-head h1 {
+    font-size: 29px;
+  }
+  .mod-row .mod-icon {
+    display: none;
+  }
+}
+
+.mod-info > strong > span {
+  display: inline;
+  margin-left: 4px;
+  overflow-wrap: anywhere;
+}
+.mod-date > span {
+  white-space: nowrap;
+}
+@media (max-width: 620px) {
+  .mod-date {
+    position: relative;
+    font-size: 12px;
+    padding-left: 4px;
+  }
+  .mod-date > span {
+    position: absolute;
+    background: white;
+    left: 8px;
+    top: -8px;
+    padding: 0 4px;
+    line-height: 15px;
+  }
+  .mod-filters {
+    row-gap: 14px;
+  }
+  .mod-info small {
+    line-height: 1.55;
+  }
+}
