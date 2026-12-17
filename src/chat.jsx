@@ -16,12 +16,11 @@ import {
   X,
   MessageCircleHeart,
   ChevronDown,
-  Info,
-  LockKeyhole,
 } from 'lucide-react';
 import { Sheet, useUs, Action } from './ui';
 import { context } from './local';
 import { dateKey } from './util';
+import { followKeyboard } from './keyboard';
 function Kiss() {
   return (
     <svg viewBox="0 0 64 48" width="25" height="22" aria-hidden="true">
@@ -68,7 +67,7 @@ function Effect({ mood }) {
   );
 }
 export function PairPrompt({ title, children, icon: Icon = MessageCircleHeart }) {
-  const { access, me } = useUs();
+  const { access, me, open, tab } = useUs();
   return (
     <main className="pair-prompt stack">
       <span className="badge">
@@ -79,6 +78,9 @@ export function PairPrompt({ title, children, icon: Icon = MessageCircleHeart })
       <button className="primary" onClick={() => access('pair')}>
         {me ? 'Associer nos comptes' : 'Créer mon espace'}
       </button>
+      {!me && tab === 'chat' && (
+        <button className="textBtn" onClick={() => open('login')}>Se connecter</button>
+      )}
     </main>
   );
 }
@@ -101,16 +103,14 @@ function Conversation() {
     [sending, busy] = useState(false),
     [count, expand] = useState(50),
     [decoded, set] = useState([]),
-    [away, scrollAway] = useState(false),
-    [info, details] = useState(false);
+    [away, scrollAway] = useState(false);
   const box = useRef(),
     field = useRef(),
     previous = useRef(pair.messages.at(-1)?.id),
     stuck = useRef(true),
     cache = useRef(new Map()),
     pending = useRef(false),
-    anchor = useRef(),
-    page = useRef();
+    anchor = useRef();
   const messages = pair.messages;
   function toEnd() {
     if (box.current) {
@@ -174,32 +174,25 @@ function Conversation() {
       anchor.current = null;
     } else if (stuck.current) toEnd();
   }, [decoded]);
-  useEffect(() => {
-    const v = window.visualViewport;
-    function fit() {
-      if (!page.current) return;
-      const mobile = matchMedia('(max-width:870px)').matches;
-      const keyboard = mobile && v && window.innerHeight - v.height > 110;
-      const top = page.current.getBoundingClientRect().top - (v?.offsetTop || 0);
-      const h =
-        (v?.height || window.innerHeight) -
-        Math.max(0, top) -
-        (mobile && !keyboard ? 68 : mobile ? 0 : 24);
-      page.current.style.height =
-        'calc(' + Math.max(225, h) + 'px - ' + (keyboard ? '0px' : 'env(safe-area-inset-bottom)') + ')';
-      page.current.classList.toggle('keyboard', !!keyboard);
+  useLayoutEffect(() => {
+    const input = field.current;
+    const stop = followKeyboard(input.closest('.chat-shell'), input);
+    // Keep the newest message in view as the keyboard, draft or quote changes height.
+    const observer = new ResizeObserver(() => {
       if (stuck.current) toEnd();
-    }
-    fit();
-    v?.addEventListener('resize', fit);
-    v?.addEventListener('scroll', fit);
-    window.addEventListener('resize', fit);
+    });
+    observer.observe(box.current);
     return () => {
-      v?.removeEventListener('resize', fit);
-      v?.removeEventListener('scroll', fit);
-      window.removeEventListener('resize', fit);
+      observer.disconnect();
+      stop();
     };
   }, []);
+  useLayoutEffect(() => {
+    if (CSS.supports('field-sizing', 'content')) return;
+    const input = field.current;
+    input.style.height = 'auto';
+    input.style.height = input.scrollHeight + 2 + 'px';
+  }, [draft]);
   const selected = decoded.find((r) => r.id === menu),
     target = decoded.find((r) => r.id === quote);
   const summary = (data) => (data?.mood ? moods[data.mood][0] : data?.text || 'Message indisponible');
@@ -228,7 +221,7 @@ function Conversation() {
     }
   }
   return (
-    <main ref={page} className="chat-room">
+    <main className="chat-room">
       <div className="chat-top">
         <div className="chat-avatar">{Array.from(peer.name)[0]}</div>
         <div>
@@ -238,13 +231,6 @@ function Conversation() {
             {present ? 'En ligne' : 'Hors ligne'}
           </small>
         </div>
-        <button
-          className="round"
-          aria-label="Confidentialité et stockage"
-          onClick={() => details(true)}
-        >
-          <Info />
-        </button>
       </div>
       <div className="mood-bar" aria-label="Envoyer une animation">
         {Object.entries(moods).map(([key, [name, Icon, color]]) => (
@@ -253,6 +239,7 @@ function Conversation() {
             disabled={sending}
             title={'Envoyer · ' + name}
             style={{ '--tone': color }}
+            onMouseDown={(e) => e.preventDefault()}
             onClick={() => send(key)}
           >
             <span>
@@ -366,7 +353,7 @@ function Conversation() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            field.current.focus();
+            field.current.focus({ preventScroll: true });
             send(null);
           }}
         >
@@ -392,7 +379,12 @@ function Conversation() {
               }
             }}
           />
-          <button className="round" disabled={sending || !draft.trim()} aria-label="Envoyer">
+          <button
+            className="round"
+            disabled={sending || !draft.trim()}
+            aria-label="Envoyer"
+            onMouseDown={(e) => e.preventDefault()}
+          >
             <Send />
           </button>
         </form>
@@ -434,27 +426,6 @@ function Conversation() {
               <Trash2 />
               {selected.by === me.id ? 'Supprimer pour nous deux' : 'Supprimer pour moi'}
             </Action>
-          </div>
-        </Sheet>
-      )}
-      {info && (
-        <Sheet title="Sur cet appareil" close={() => details(false)}>
-          <div className="stack">
-            <div className="note">
-              <LockKeyhole />
-              Conversation chiffrée, sans accusé de lecture.
-            </div>
-            <p>
-              {pair.local
-                ? 'Les messages synchronisés sont enregistrés chiffrés dans ce navigateur.'
-                : 'Le stockage local est indisponible. Seules les copies récentes sont récupérables.'}{' '}
-              Le serveur conserve le contenu des 150 derniers messages et les références des précédents
-              pour gérer les suppressions.
-            </p>
-            <p>
-              Un autre navigateur ou un appareil resté hors ligne peut manquer les anciens messages.
-              Effacer les données du site ou manquer d’espace peut les faire disparaître.
-            </p>
           </div>
         </Sheet>
       )}

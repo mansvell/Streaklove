@@ -66,32 +66,38 @@ function seenId(pair, me) {
     return null;
   }
 }
+function Tabs() {
+  const { tab, go, me, pair } = useUs();
+  return (
+    <nav aria-label="Navigation principale">
+      {tabs.map((key, i) => {
+        const Icon = navIcons[i];
+        return (
+          <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => go(key)}>
+            <Icon />
+            {labels[i]}
+            {key === 'chat' &&
+              pair &&
+              tab !== 'chat' &&
+              pair.messages.at(-1)?.by === peerId(pair, me) &&
+              pair.messages.at(-1)?.id !== seenId(pair, me) && (
+                <i className="pendingMark" aria-label="Nouveau message" />
+              )}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
 function Nav() {
-  const { tab, go, me, open, pair } = useUs();
+  const { go, me, open } = useUs();
   return (
     <header>
       <div className="frame nav">
         <button aria-label="StreakLove, accueil" onClick={() => go('home')}>
           <Logo />
         </button>
-        <nav aria-label="Navigation principale">
-          {tabs.map((key, i) => {
-            const Icon = navIcons[i];
-            return (
-              <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => go(key)}>
-                <Icon />
-                {labels[i]}
-                {key === 'chat' &&
-                  pair &&
-                  tab !== 'chat' &&
-                  pair.messages.at(-1)?.by === peerId(pair, me) &&
-                  pair.messages.at(-1)?.id !== seenId(pair, me) && (
-                    <i className="pendingMark" aria-label="Nouveau message" />
-                  )}
-              </button>
-            );
-          })}
-        </nav>
+        <Tabs />
         <div className="row topTools">
           {me ? (
             <>
@@ -609,8 +615,8 @@ function App() {
         celebrate,
       }}
     >
-      <Nav />
-      <div className="frame content">
+      {tab !== 'chat' && <Nav />}
+      <div className={tab === 'chat' ? 'chat-shell' : 'frame content'}>
         {offline && (
           <button className="offline" onClick={refresh}>
             Connexion interrompue · Réessayer
@@ -623,6 +629,7 @@ function App() {
         ) : (
           <Component key={tab + (pair?.id || '')} />
         )}
+        {tab === 'chat' && <Tabs />}
       </div>
       {Modal && <Modal key={modal.name} start={modal.name} {...modal} />}
       {bloom && <Love key={bloom.id} {...bloom} close={() => showBloom(null)} />}
