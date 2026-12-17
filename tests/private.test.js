@@ -484,3 +484,98 @@ test('Un retrait de vidéo bloque la lecture et ne planifie que les fragments du
   await assert.rejects(tx(d, a, 'open', { id }), { status: 404 });
   await assert.rejects(tx(d, c, 'adminRemove', { ...row, grant }), { status: 404 });
 });
+test('Chat limité au couple, réponse par référence, masquage et suppression sans reçu', async () => {
+  const d = structuredClone(db),
+    pairState = async (u) => (await tx(d, u, 'state')).out.pair;
+  const info = await pairState(a),
+    id = '1'.repeat(32),
+    second = '2'.repeat(32);
+  const text = await encrypt(
+    keyA,
+    { text: 'Un secret pour deux' },
+    pair + '|chat|' + id + '|' + info.members[0] + '|',
+  );
+  await assert.rejects(tx(d, c, 'chat', { id, payload: text }), { status: 409 });
+  await assert.rejects(tx(d, a, 'chat', { id, payload: 'texte' }), { status: 400 });
+  const one = await tx(d, a, 'chat', { id, payload: text });
+  assert.equal(one.effects[0].type, 'chat');
+  assert.equal((await tx(d, a, 'chat', { id, payload: text })).effects.length, 0);
+  const state = await pairState(b);
+  assert(!JSON.stringify(state).includes('Un secret pour deux'));
+  assert.equal(
+    (await decrypt(keyB, state.messages[0].payload, pair + '|chat|' + id + '|' + info.members[0] + '|'))
+      .text,
+    'Un secret pour deux',
+  );
+  assert(!('read' in state.messages[0]));
+  assert(
+    !(
+      'messages' in
+      (await tx(d, b, 'state', { chatRev: state.chatRev, knownPair: pair, viewer: info.members[1] }))
+        .out.pair
+    ),
+  );
+  await assert.rejects(tx(d, b, 'chat', { id: second, payload, replyTo: 'missing' }), { status: 409 });
+  await tx(d, b, 'chat', { id: second, payload, replyTo: id });
+  await assert.rejects(tx(d, b, 'removeChat', { id }), { status: 403 });
+  await tx(d, b, 'removeChat', { id, mineOnly: true });
+  assert.equal((await pairState(b)).messages.length, 1);
+  assert.equal((await pairState(a)).messages.length, 2);
+  await tx(d, a, 'removeChat', { id });
+  assert.deepEqual(
+    (await pairState(a)).messages.map((m) => m.id),
+    [second],
+  );
+});
+test('Chat local, seuls les 150 derniers contenus chiffrés restent sur le serveur', async () => {
+  const d = structuredClone(db);
+  for (let i = 0; i < 155; i++)
+    await tx(d, a, 'chat', { id: i.toString(16).padStart(32, '0'), payload }, t + i * 500);
+  const items = (await tx(d, b, 'state')).out.pair.messages;
+  assert.equal(items.length, 155);
+  assert.equal(items.filter((m) => m.payload).length, 150);
+  assert(!items[0].payload);
+  assert.equal(items.at(-1).payload, payload);
+});
+test('Signalement du chat et retrait administratif sans exposer de message', async () => {
+  const d = structuredClone(db),
+    id = 'c'.repeat(32),
+    grant = await admin(d);
+  await tx(d, a, 'chat', { id, payload });
+  const flag = { kind: 'chat', id, reason: 'abuse' };
+  await assert.rejects(tx(d, a, 'report', flag), { status: 404 });
+  await tx(d, b, 'report', flag);
+  const { items } = (await tx(d, c, 'adminList', { filter: 'reports', grant })).out;
+  assert.equal(items[0].kind, 'chat');
+  assert(!JSON.stringify(items).includes(payload));
+  const before = d.pairs[0].chatRev;
+  await tx(d, c, 'adminRemove', { ...items[0], grant });
+  assert.notEqual(d.pairs[0].chatRev, before);
+  assert.equal(d.pairs[0].messages.length, 0);
+});
+test('Dates et profils du couple protégés, conflits de modification refusés', async () => {
+  const d = structuredClone(db);
+  await assert.rejects(tx(d, c, 'story', { field: 'story', payload }), { status: 409 });
+  await assert.rejects(tx(d, a, 'story', { field: '__proto__', payload }), { status: 400 });
+  await tx(d, a, 'story', { field: 'dates', payload });
+  const info = (await tx(d, b, 'state')).out.pair;
+  await tx(d, b, 'story', { field: info.members[1], payload });
+  await assert.rejects(tx(d, b, 'story', { field: 'dates', payload }), { status: 409 });
+  await tx(d, b, 'story', { field: 'dates', payload, rev: info.story.dates.rev });
+  assert.equal(Object.keys(d.pairs[0].story).length, 2);
+  assert.equal((await tx(d, c, 'state')).out.pair, null);
+});
+test('Événements partagés, contrôle des versions, suppression et invitations radio', async () => {
+  const d = structuredClone(db);
+  await tx(d, a, 'plan', { payload });
+  const plan = structuredClone((await tx(d, b, 'state')).out.pair.plans[0]);
+  await assert.rejects(tx(d, c, 'removePlan', plan), { status: 409 });
+  await tx(d, b, 'plan', plan);
+  await assert.rejects(tx(d, a, 'removePlan', plan), { status: 409 });
+  await tx(d, a, 'removePlan', (await tx(d, a, 'state')).out.pair.plans[0]);
+  assert(!d.pairs[0].plans.length);
+  const { effects } = await tx(d, a, 'radio');
+  assert.equal(effects[0].type, 'radio');
+  await assert.rejects(tx(d, a, 'radio'), { status: 429 });
+  await assert.rejects(tx(d, c, 'pulse', { space: 'radio' }), { status: 409 });
+});
