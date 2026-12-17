@@ -29,7 +29,7 @@ const reasons = {
   spam: 'Spam',
   other: 'Autre problème',
 };
-const names = { signal: 'Mot doux', wish: 'Envie', reply: 'Réponse', media: 'Média' };
+const names = { chat: 'Message', signal: 'Mot doux', wish: 'Envie', reply: 'Réponse', media: 'Média' };
 const title = (r) => (r.kind === 'media' ? (r.video ? 'Vidéo' : 'Photo') : names[r.kind]);
 const stamp = (t) =>
   new Date(t).toLocaleString('fr-FR', {
@@ -274,6 +274,12 @@ function Preview({ row }) {
         Voir dans mon espace
       </button>
     ) : null;
+  if (row.kind === 'chat')
+    return (
+      <button className="textBtn" onClick={() => (location.hash = 'chat')}>
+        Voir mon chat
+      </button>
+    );
   const w = pair.wishes.find((w) => w.id === row.id);
   const text =
     row.kind === 'signal'
@@ -297,7 +303,8 @@ const filters = {
   all: 'Tous les types',
   messages: 'Tous les messages',
   signal: 'Mots doux',
-  wish: 'Envies',
+  chat: 'Chat',
+  wish: 'Anciennes envies',
   reply: 'Réponses',
   media: 'Tous les médias',
   photo: 'Photos',
