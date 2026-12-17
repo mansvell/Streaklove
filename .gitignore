@@ -7,3 +7,6 @@ dist/
 Activation*.txt
 *.zip
 v1/
+supabase/.temp/
+supabase/.branches/
+supabase/.env*

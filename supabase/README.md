@@ -2,7 +2,19 @@
 
 Le site et son API restent sur Vercel. PostgreSQL conserve les comptes, les couples, les messages chiffrés et les métadonnées des surprises. Supabase Storage reçoit les fichiers chiffrés dans un bucket privé. Les identifiants, les mots de passe existants, les clés emballées et les sessions restent gérés par l’API de StreakLove. Supabase Auth ne contient donc pas les comptes de cette application.
 
-## Préparer la destination
+## Exercice sur un ordinateur
+
+Le projet local **streaklove** utilise les conteneurs du CLI Supabase. Il démarre avec une base distincte et des clés générées au premier lancement. Il ne demande aucun compte cloud. Utiliser uniquement des données de test et garder les ports Docker privés.
+
+1. Démarrer Docker avec Node.js 24 installé, puis exécuter `npm ci` à la racine du dépôt.
+2. Lancer `npm run school:check`, puis `npm run school`. Le premier démarrage télécharge les images et applique la migration.
+3. Ouvrir [StreakLove](http://127.0.0.1:4173) dans deux profils de navigateur différents. Créer deux comptes de test et les associer avec le code de couple.
+4. Ouvrir [Supabase Studio local](http://127.0.0.1:55423) et choisir le schéma **streaklove** dans **Table Editor**. Les tables **accounts** et **couples** contiennent les comptes et les espaces communs. Les médias chiffrés se trouvent dans **Storage → streaklove-sealed**.
+5. Fermer le serveur avec Ctrl+C puis exécuter `npm run school:stop` pour arrêter les conteneurs en conservant les données locales.
+
+Le serveur écoute sur cet ordinateur uniquement. L’application consulte périodiquement son API. Les notifications push, les tâches différées de Vercel et l’activation administrateur sont désactivées pour cet exercice. L’expiration des accès reste contrôlée à la lecture. Ne pas utiliser cette base comme destination du transfert des données existantes.
+
+## Préparer la destination en ligne
 
 1. Créer un projet Supabase dédié. Dans **SQL Editor**, appliquer une seule fois [la migration SQL](migrations/202612170001_streaklove.sql). Vérifier que le bucket **streaklove-sealed** est privé et que les tables du schéma **streaklove** sont protégées par RLS. Les deux fonctions de l’API sont réservées au rôle serveur.
 2. Préparer sur le serveur et dans l’environnement temporaire de transfert les variables **SUPABASE_URL** et **SUPABASE_SECRET_KEY** (clé secrète commençant par sb_secret_). Ne pas les mettre dans un fichier versionné ou dans une variable VITE_. Dans Vercel, activer la clé secrète uniquement en production. Configurer **SUPABASE_PUBLISHABLE_KEY** pour les notifications Realtime. Conserver la variable d’activation de l’administrateur.
