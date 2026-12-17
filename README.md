@@ -9,7 +9,7 @@ Eine Web-App für Paare, die sich über Live Touch auch aus der Ferne nah sein u
 - Mit einem einmaligen Code zwei Konten verbinden
 - Berührungen in Echtzeit auf beiden Bildschirmen sehen
 - Fotos und Videos verschlüsselt teilen und im Kalender freischalten
-- Im verschlüsselten Chat auf Nachrichten antworten und neun Animationen teilen
+- Im verschlüsselten Chat auf Nachrichten antworten und elf Animationen teilen
 - Mit der Walkie-Talkie-Funktion auf Knopfdruck sprechen
 - Gemeinsame Termine, Geburtstage und Meilensteine festhalten
 - Überraschungen mit bis zu zehn Münzen bewerten

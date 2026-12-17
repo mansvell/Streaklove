@@ -2,6 +2,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Heart,
   Flame,
+  Bubbles as BubbleIcon,
+  HandHeart,
   Stars,
   Moon,
   Orbit,
@@ -20,6 +22,7 @@ import {
 import { Sheet, useUs, Action } from './ui';
 import { context } from './local';
 import { dateKey } from './util';
+import { Astonished, FireworkIcon, Fireworks, Bubbles, Surprise, Hug, positionArt } from './reactions';
 import { followKeyboard } from './keyboard';
 function Kiss() {
   return (
@@ -31,38 +34,50 @@ function Kiss() {
     </svg>
   );
 }
-const moods = {
+const reactions = {
   kiss: ['Bisou', Kiss, '#cb1542'],
-  bloom: ['Pétales', Flower2, '#d14573'],
+  fireworks: ['Feux d’artifice', FireworkIcon, '#ad3a85', Fireworks],
   heat: ['Flamme', Flame, '#e25325'],
   beat: ['Frisson', Heart, '#c41632'],
-  orbit: ['Toi & moi', Orbit, '#914896'],
+  bubbles: ['Bulles', BubbleIcon, '#187aa5', Bubbles],
+  wow: ['Étonnement', Astonished, '#c8541f', Surprise],
+  hug: ['Câlin', HandHeart, '#be3d5d', Hug],
   stars: ['Minuit', Moon, '#60489e'],
   glow: ['Éclat', Sparkles, '#b86c10'],
   music: ['Slow', Music2, '#ac3870'],
   dream: ['Vœu', Stars, '#4966a3'],
 };
+// Old encrypted reactions are still readable and replayable in the thread.
+const moods = {
+  ...reactions,
+  bloom: ['Pétales', Flower2, '#d14573'],
+  orbit: ['Toi & moi', Orbit, '#914896'],
+};
 function validMood(key) {
   return typeof key === 'string' && Object.hasOwn(moods, key);
 }
 function Effect({ mood }) {
-  const [, Icon, color] = moods[mood];
+  const [, Icon, color, Scene] = moods[mood];
   return (
     <div className={'effects fx-' + mood} aria-hidden="true" style={{ '--tone': color }}>
-      {Array.from({ length: 24 }, (_, i) => (
-        <i
-          key={i}
-          style={{
-            '--x': ((i * 37) % 98) + '%',
-            '--y': ((i * 53) % 96) + '%',
-            '--a': i * 15 + 'deg',
-            '--d': (i % 8) * 0.21 + 's',
-            '--s': 16 + ((i * 17) % 32) + 'px',
-          }}
-        >
-          <Icon />
-        </i>
-      ))}
+      {Scene ? (
+        <Scene />
+      ) : (
+        Array.from({ length: 24 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              '--x': ((i * 37) % 98) + '%',
+              '--y': ((i * 53) % 96) + '%',
+              '--a': i * 15 + 'deg',
+              '--d': (i % 8) * 0.21 + 's',
+              '--s': 16 + ((i * 17) % 32) + 'px',
+            }}
+          >
+            <Icon />
+          </i>
+        ))
+      )}
     </div>
   );
 }
@@ -79,7 +94,9 @@ export function PairPrompt({ title, children, icon: Icon = MessageCircleHeart })
         {me ? 'Associer nos comptes' : 'Créer mon espace'}
       </button>
       {!me && tab === 'chat' && (
-        <button className="textBtn" onClick={() => open('login')}>Se connecter</button>
+        <button className="textBtn" onClick={() => open('login')}>
+          Se connecter
+        </button>
       )}
     </main>
   );
@@ -175,11 +192,15 @@ function Conversation() {
     } else if (stuck.current) toEnd();
   }, [decoded]);
   useLayoutEffect(() => {
+    if (effect?.key === 'wow' || effect?.key === 'hug') positionArt(box.current);
+  }, [decoded, effect]);
+  useLayoutEffect(() => {
     const input = field.current;
     const stop = followKeyboard(input.closest('.chat-shell'), input);
     // Keep the newest message in view as the keyboard, draft or quote changes height.
     const observer = new ResizeObserver(() => {
       if (stuck.current) toEnd();
+      positionArt(box.current);
     });
     observer.observe(box.current);
     return () => {
@@ -233,7 +254,7 @@ function Conversation() {
         </div>
       </div>
       <div className="mood-bar" aria-label="Envoyer une animation">
-        {Object.entries(moods).map(([key, [name, Icon, color]]) => (
+        {Object.entries(reactions).map(([key, [name, Icon, color]]) => (
           <button
             key={key}
             disabled={sending}
