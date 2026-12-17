@@ -393,7 +393,7 @@ export function Settings({ initial }) {
                 className="setting"
                 onClick={() => {
                   close();
-                  go('admin');
+                  go('controll');
                 }}
               >
                 <ShieldCheck />
@@ -506,7 +506,8 @@ export function Settings({ initial }) {
               invite: 'Invitations Touch',
               calendar: 'Surprises disponibles',
               signal: 'Mots doux',
-              wish: 'Envies et réponses',
+              chat: 'Messages du chat',
+              radio: 'Invitations au talkie-walkie',
             }).map(([k, v]) => (
               <Action key={k} cls="setting" run={() => call('prefs', { prefs: { [k]: !me.prefs[k] } })}>
                 {v}
@@ -516,7 +517,7 @@ export function Settings({ initial }) {
                 />
               </Action>
             ))}
-            <small>Les notifications gardent le contenu de vos mots et de vos envies privé.</small>
+            <small>Les notifications gardent le contenu de vos messages privé.</small>
           </>
         ) : panel === 'pin' ? (
           <>

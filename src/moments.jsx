@@ -1,3 +1,5 @@
+import { PlanRow, allPlans } from './together';
+import { Download } from 'lucide-react';
 import { ReportButton } from './admin';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -83,7 +85,7 @@ export function Marker({ gift: g }) {
   );
 }
 export function Calendar() {
-  const { pair, me, access } = useUs(),
+  const { pair, me, access, peer } = useUs(),
     now = useTime(),
     today = dateKey(now);
   const [choice, choose] = useState(null),
@@ -105,26 +107,23 @@ export function Calendar() {
     if (!byDay.has(key)) byDay.set(key, []);
     byDay.get(key).push(g);
   }
-  const ready = gifts.filter((g) => g.by !== me.id && !g.revoked && !g.opened && g.at <= now);
-  const soon = gifts.filter((g) => g.at > now && !g.revoked);
-  const labels = { day: 'Par jour', ready: 'À ouvrir', soon: 'À venir', all: 'Tout' };
-  const list = { day: byDay.get(selected) || [], ready, soon, all: [...gifts].reverse() }[filter];
-  const used =
-    (pair?.used?.day === selected ? pair.used.counts[me.id] || 0 : 0) +
-    gifts.filter((g) => g.by === me.id && dateKey(g.at, pair.zone) === selected).length;
+  const list = byDay.get(selected) || [];
+  const events = allPlans(pair, me, peer, year);
+  const daysWithEvents = new Set(events.map((p) => p.value.date));
+  const appointments = events.filter((p) => p.value.date === selected);
   function set(key) {
     choose(key);
-    show('day');
   }
   function turn(n) {
     const date = new Date(year, month + n, 1, 12);
     set(dateKey(date).slice(0, 7) === today.slice(0, 7) ? today : dateKey(date));
   }
   function plan() {
+    if (filter === 'events') return access('planEdit', { date: selected, onDate: set });
     access('compose', {
       kind: 'calendar',
       onDate: set,
-      date: filter === 'day' && selected >= today ? selected : today,
+      date: selected >= today ? selected : today,
     });
   }
   const dateTitle = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
@@ -135,12 +134,7 @@ export function Calendar() {
           <h1>
             Notre <em>calendrier</em>
           </h1>
-          <p>Choisissez une date pour y glisser une photo ou une vidéo.</p>
         </div>
-        <button className="primary" onClick={plan}>
-          <Plus />
-          Programmer une surprise
-        </button>
       </div>
       <div className="columns">
         <section className="panel monthPanel">
@@ -170,7 +164,7 @@ export function Calendar() {
                 <button
                   key={key}
                   className={
-                    (key === selected && filter === 'day' ? 'selected ' : '') +
+                    (key === selected ? 'selected ' : '') +
                     (key === today ? 'today ' : '') +
                     (key < today ? 'past ' : '') +
                     (items.length
@@ -184,11 +178,12 @@ export function Calendar() {
                   }
                   aria-label={
                     date.toLocaleDateString('fr-FR', { dateStyle: 'long' }) +
+                    (daysWithEvents.has(key) ? ', événement' : '') +
                     (items.length
                       ? ', ' + items.length + ' surprise' + (items.length > 1 ? 's' : '')
                       : '')
                   }
-                  aria-pressed={key === selected && filter === 'day'}
+                  aria-pressed={key === selected}
                   aria-current={key === today ? 'date' : undefined}
                   onClick={() => set(key)}
                 >
@@ -196,6 +191,7 @@ export function Calendar() {
                   <small>
                     {items.some((g) => g.by !== me.id) && <i />}
                     {items.some((g) => g.by === me.id) && <i className="sent" />}
+                    {daysWithEvents.has(key) && <i className="event-dot" />}
                   </small>
                 </button>
               );
@@ -210,6 +206,10 @@ export function Calendar() {
               <i className="sent" />
               Envoyée
             </span>
+            <span>
+              <i className="event-dot" />
+              Événement
+            </span>
             <button className="textBtn" onClick={() => set(today)}>
               Aujourd’hui
             </button>
@@ -217,60 +217,40 @@ export function Calendar() {
         </section>
         <div className="stack">
           <section className="panel stack agenda">
-            <div className="filters" aria-label="Afficher les surprises">
-              {Object.entries(labels).map(([k, label]) => (
-                <button key={k} aria-pressed={filter === k} onClick={() => show(k)}>
-                  {label}
-                  {k === 'ready' && ready.length > 0 && <b>{ready.length}</b>}
-                </button>
-              ))}
+            <div className="filters" aria-label="Contenu du jour">
+              <button aria-pressed={filter === 'day'} onClick={() => show('day')}>
+                Surprises{list.length > 0 && ' · ' + list.length}
+              </button>
+              <button aria-pressed={filter === 'events'} onClick={() => show('events')}>
+                Événements{appointments.length > 0 && ' · ' + appointments.length}
+              </button>
             </div>
-            <div className="between">
-              <h2 aria-live="polite">{filter === 'day' ? dateTitle : labels[filter]}</h2>
-              <small>
-                {filter === 'day' && (!pair || zone === pair.zone)
-                  ? used + '/5 envoyées'
-                  : list.length + ' surprise' + (list.length !== 1 ? 's' : '')}
-              </small>
-            </div>
-            {list.length ? (
+            <h2 aria-live="polite">{dateTitle}</h2>
+            {filter === 'events' ? (
+              appointments.length ? (
+                <div>
+                  {appointments.map((p) => (
+                    <PlanRow key={p.id} plan={p} onDate={set} />
+                  ))}
+                </div>
+              ) : (
+                <p>Aucun événement ce jour-là.</p>
+              )
+            ) : list.length ? (
               <div>
                 {list.map((g) => (
                   <Marker key={g.id} gift={g} />
                 ))}
               </div>
             ) : (
-              <div className="empty">
-                <CalendarHeart />
-                <p>
-                  {
-                    {
-                      day: 'Aucune surprise ce jour-là.',
-                      ready: 'Tout a été ouvert.',
-                      soon: 'Rien de programmé pour le moment.',
-                      all: 'Pas encore de surprise.',
-                    }[filter]
-                  }
-                </p>
-                {(filter !== 'day' || selected >= today) && (
-                  <button className="textBtn" onClick={plan}>
-                    <Plus />
-                    {filter === 'day' ? 'Préparer le ' + dateTitle : 'Créer une surprise'}
-                  </button>
-                )}
-              </div>
+              <p>Aucune surprise ce jour-là.</p>
             )}
-            {filter === 'day' && !list.length && !!(ready[0] || soon[0]) && (
-              <button className="jump" onClick={() => set(dateKey((ready[0] || soon[0]).at))}>
-                <Gift />
-                {ready.length ? 'À ouvrir' : 'Prochaine surprise'} · {when((ready[0] || soon[0]).at)}
-                <ChevronRight />
+            {(filter === 'events' || selected >= today) && (
+              <button className="primary" onClick={plan}>
+                <Plus />
+                {filter === 'events' ? 'Ajouter un événement' : 'Programmer une surprise'}
               </button>
             )}
-            <small>
-              Heures locales · 5 envois par jour et par personne
-              {pair && zone !== pair.zone ? ' selon le fuseau ' + pair.zone : ''}.
-            </small>
           </section>
           {memories.length > 0 && (
             <details className="panel">
@@ -748,6 +728,52 @@ export function Compose({ kind, date, edit: g, onDate }) {
   );
 }
 
+function LocalCopy({ data }) {
+  const [file] = useState(() => {
+    const type = data.clip?.type || 'image/jpeg';
+    const suffix = data.clip
+      ? type.includes('quicktime')
+        ? 'mov'
+        : type.includes('webm')
+          ? 'webm'
+          : 'mp4'
+      : 'jpg';
+    if (!data.clip && !data.photo?.startsWith('data:image/jpeg;base64,')) return null;
+    try {
+      const bytes =
+        data.clip || Uint8Array.from(atob(data.photo.split(',')[1]), (c) => c.charCodeAt(0));
+      return new File([bytes], 'StreakLove-' + Date.now() + '.' + suffix, { type });
+    } catch {
+      return null;
+    }
+  });
+  if (!file) return null;
+  return (
+    <Action
+      cls="secondary"
+      run={async () => {
+        if (navigator.canShare?.({ files: [file] })) {
+          try {
+            await navigator.share({ files: [file] });
+            return;
+          } catch (e) {
+            if (e.name === 'AbortError') return;
+          }
+        }
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(file);
+        link.download = file.name;
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+      }}
+    >
+      <Download />
+      Enregistrer sur cet appareil
+    </Action>
+  );
+}
 export function View({ id }) {
   const { pair, me, peer, call, unpack, open, close, toast, mediaKey } = useUs(),
     now = useTime(),
@@ -869,6 +895,9 @@ export function View({ id }) {
           </>
         )}
         {data && !blocked && g.kind === 'calendar' && <Award gift={g} />}
+        {data && !blocked && !g.revoked && !g.until && !g.intimate && g.kind === 'calendar' && (
+          <LocalCopy data={data} />
+        )}
         {data && !blocked && !mine && <ReportButton kind="media" id={id} long />}
         {!!g.until && <small>Disparition dans {countdown(g.until - now)}</small>}
         {g.kind === 'calendar' && (

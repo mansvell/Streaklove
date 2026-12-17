@@ -9,7 +9,14 @@ Eine Web-App für Paare, die sich über Live Touch auch aus der Ferne nah sein u
 - Mit einem einmaligen Code zwei Konten verbinden
 - Berührungen in Echtzeit auf beiden Bildschirmen sehen
 - Fotos und Videos verschlüsselt teilen und im Kalender freischalten
-- Wünsche austauschen und Überraschungen mit bis zu zehn Münzen bewerten
+- Im verschlüsselten Chat auf Nachrichten antworten und neun Animationen teilen
+- Mit der Walkie-Talkie-Funktion auf Knopfdruck sprechen
+- Gemeinsame Termine, Geburtstage und Meilensteine festhalten
+- Überraschungen mit bis zu zehn Münzen bewerten
+
+## Speicherung
+
+Die App speichert synchronisierte Nachrichten verschlüsselt in IndexedDB. Der Server hält die Inhalte der letzten 150 Nachrichten und die Referenzen älterer Nachrichten für die Moderation und das Löschen vor. Für den Zugriff auf ältere Nachrichten wird dasselbe Browserprofil benötigt. Reguläre Fotos und Videos ohne Ablaufdatum lassen sich nach dem Öffnen auf dem Gerät speichern.
 
 ## Entwicklung
 

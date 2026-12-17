@@ -1,5 +1,5 @@
-export const tabs = ['home', 'touch', 'calendar', 'wishes'];
-export const labels = ['Accueil', 'Touch', 'Calendrier', 'Envies'];
+export const tabs = ['home', 'chat', 'calendar', 'nous'];
+export const labels = ['Accueil', 'Chat', 'Calendrier', 'Nous'];
 export const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const dateKey = (t, z = zone) =>
   new Intl.DateTimeFormat('sv-SE', {
@@ -104,6 +104,7 @@ export function chime(i = 0) {
   } catch {}
 }
 export const eventLabels = {
+  radio: 'Invitation au talkie-walkie',
   invite: 'Invitation Live Touch',
   meet: 'Un cœur à deux',
   calendar: 'Surprise programmée',

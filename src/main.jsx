@@ -8,6 +8,8 @@ import {
   Bell,
   CalendarDays,
   MessageCircleHeart,
+  Radio,
+  HeartHandshake,
   Coins,
   Heart,
   House,
@@ -23,14 +25,20 @@ import { shared, keyStore, encrypt, decrypt } from './crypto';
 import { Context, useUs, Sheet, Account, Pair, Avatar, Settings } from './ui';
 import { usePresence, Touch } from './live';
 import { Calendar, Compose, View, Marker } from './moments';
-import { Wishes, QuickWords, NewWord, Love, readNotes } from './notes';
+import { QuickWords, NewWord, Love, readNotes } from './notes';
 import './style.css';
 import './fresh.css';
 import './notes.css';
 import { Admin, Report, Rename, ReportButton } from './admin';
 import './admin.css';
 
-const navIcons = [House, Fingerprint, CalendarDays, MessageCircleHeart];
+import { Chat } from './chat';
+import { Walkie } from './radio';
+import { Together, StoryEdit, PlanEdit } from './together';
+import { readSocial, purgeHistory } from './local';
+import './update.css';
+const navIcons = [House, MessageCircleHeart, CalendarDays, HeartHandshake];
+const routes = [...tabs, 'touch', 'radio', 'controll'];
 function Logo() {
   return (
     <span className="brand">
@@ -50,6 +58,14 @@ function Logo() {
     </span>
   );
 }
+const peerId = (pair, me) => pair.members.find((id) => id !== me.id);
+function seenId(pair, me) {
+  try {
+    return localStorage.getItem('lastChat:' + me.id + ':' + pair.id);
+  } catch {
+    return null;
+  }
+}
 function Nav() {
   const { tab, go, me, open, pair } = useUs();
   return (
@@ -65,9 +81,13 @@ function Nav() {
               <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => go(key)}>
                 <Icon />
                 {labels[i]}
-                {key === 'wishes' && pair?.wishes.some((w) => w.by !== me.id && !w.reply) && (
-                  <i className="pendingMark" aria-label="En attente de réponse" />
-                )}
+                {key === 'chat' &&
+                  pair &&
+                  tab !== 'chat' &&
+                  pair.messages.at(-1)?.by === peerId(pair, me) &&
+                  pair.messages.at(-1)?.id !== seenId(pair, me) && (
+                    <i className="pendingMark" aria-label="Nouveau message" />
+                  )}
               </button>
             );
           })}
@@ -98,7 +118,7 @@ function Nav() {
   );
 }
 function EventList() {
-  const { pair, me, peer } = useUs();
+  const { pair, me, peer, go } = useUs();
   return (
     <div>
       {pair?.events.slice(0, 6).map((e) => (
@@ -118,6 +138,11 @@ function EventList() {
               {e.by === me.id ? 'Vous' : peer.name} · {when(e.at)}
             </small>
           </div>
+          {['radio', 'invite'].includes(e.type) && (
+            <button className="textBtn tail" onClick={() => go(e.type === 'radio' ? 'radio' : 'touch')}>
+              Rejoindre
+            </button>
+          )}
           {e.type === 'signal' && e.by !== me.id && <ReportButton kind="signal" id={e.id} />}
         </div>
       ))}
@@ -217,9 +242,9 @@ function Home() {
               </button>
             )}
             {peer && (
-              <button className="secondary" onClick={() => go('calendar')}>
-                <CalendarDays />
-                Calendrier
+              <button className="secondary" onClick={() => go('radio')}>
+                <Radio />
+                Talkie-walkie
               </button>
             )}
           </div>
@@ -279,8 +304,7 @@ function Join() {
     </Sheet>
   );
 }
-const initial = () =>
-  ['admin', ...tabs].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+const initial = () => (routes.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home');
 function App() {
   const [tab, nav] = useState(initial),
     [state, set] = useState({}),
@@ -312,7 +336,7 @@ function App() {
     notimer.current = setTimeout(() => notify(''), 4800);
   }
   function go(t) {
-    if (t !== 'admin' && !tabs.includes(t)) return;
+    if (!routes.includes(t)) return;
     location.hash = t;
     nav(t);
     window.scrollTo(0, 0);
@@ -342,7 +366,12 @@ function App() {
   }
   async function sync(key) {
     const n = session.current;
-    const r = await req('state');
+    const cached = previous.current?.pair;
+    const r = await req('state', {
+      chatRev: cached?.local ? cached.chatRev : null,
+      knownPair: cached?.id,
+      viewer: previous.current?.me?.id,
+    });
     if (session.current !== n || r.now < last.current) return;
     if (previous.current?.me.id && previous.current.me.id !== r.me.id) {
       reset();
@@ -368,6 +397,7 @@ function App() {
       const read = (x, ctx) => decrypt(secret.current.key, x, r.pair.id + '|' + ctx).catch(() => null);
       await Promise.all([
         readNotes(r.pair, read),
+        readSocial(r.pair, r.me, cached, read),
         ...r.pair.items
           .filter((g) => g.hint)
           .map(async (g) => {
@@ -381,12 +411,30 @@ function App() {
     if (before?.pair?.id !== r.pair?.id && before) {
       close();
       showBloom(null);
+      if (before.pair) purgeHistory(before.pair.id, before.me.id);
       if (!r.pair) {
         go('home');
         toast('Les comptes sont dissociés.');
       } else toast('Bienvenue à deux !');
     }
     if (before?.pair && r.pair?.id === before.pair.id) {
+      const lastMessage = r.pair.messages.at(-1);
+      if (
+        lastMessage?.by === r.peer.id &&
+        !before.pair.messages.some((m) => m.id === lastMessage.id) &&
+        r.me.prefs.chat &&
+        !document.hidden &&
+        initial() !== 'chat'
+      ) {
+        toast('Nouveau message de ' + r.peer.name);
+        chime(2);
+      }
+      const invite = r.pair.events.find(
+        (e) =>
+          e.type === 'radio' && e.by === r.peer.id && !before.pair.events.some((x) => x.id === e.id),
+      );
+      if (invite && r.me.prefs.radio && initial() !== 'radio')
+        toast(r.peer.name + ' vous invite au talkie-walkie.');
       const incoming = r.pair.events.find(
         (e) =>
           ['signal', 'wish', 'reply'].includes(e.type) &&
@@ -446,7 +494,7 @@ function App() {
     last.current = 0;
     await sync(key);
     close();
-    if (initial() !== 'admin' && !previous.current?.pair) open('pair');
+    if (initial() !== 'controll' && !previous.current?.pair) open('pair');
   }
   async function logout(proof) {
     if (proof) await req('eraseAccount', { proof });
@@ -493,7 +541,7 @@ function App() {
       () => {
         if (!document.hidden) refresh();
       },
-      pair ? (tab === 'wishes' ? 3500 : 6500) : 4500,
+      pair ? (tab === 'chat' ? 1700 : 6500) : 4500,
     );
     return () => clearInterval(t);
   }, [me?.id, offline, pair?.id, tab]);
@@ -509,7 +557,15 @@ function App() {
     }
   }, [state]);
   const Component =
-    tab === 'admin' ? Admin : [Home, Touch, Calendar, Wishes][tabs.indexOf(tab)] || Home;
+    {
+      home: Home,
+      chat: Chat,
+      calendar: Calendar,
+      nous: Together,
+      controll: Admin,
+      touch: Touch,
+      radio: Walkie,
+    }[tab] || Home;
   const modals = {
     create: Account,
     login: Account,
@@ -518,6 +574,8 @@ function App() {
     settings: Settings,
     rename: Rename,
     report: Report,
+    storyEdit: StoryEdit,
+    planEdit: PlanEdit,
     compose: Compose,
     word: NewWord,
     view: View,
@@ -563,7 +621,7 @@ function App() {
             <LoaderCircle className="spin" />
           </div>
         ) : (
-          <Component key={tab} />
+          <Component key={tab + (pair?.id || '')} />
         )}
       </div>
       {Modal && <Modal key={modal.name} start={modal.name} {...modal} />}

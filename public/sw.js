@@ -14,8 +14,9 @@ self.addEventListener('push', (e) => {
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
   const target =
-    { invite: 'touch', calendar: 'calendar', wish: 'wishes', signal: 'home' }[e.notification.data] ||
-    'home';
+    { radio: 'radio', chat: 'chat', invite: 'touch', calendar: 'calendar', signal: 'home' }[
+      e.notification.data
+    ] || 'home';
   e.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       if (list[0]) {
