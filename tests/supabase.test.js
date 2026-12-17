@@ -98,7 +98,7 @@ before(async () => {
         as 'insert into realtime.events values($1,$2,$3,$4)';`);
   await sql.exec(
     await readFile(
-      new URL('../supabase/migrations/202612170001_streaklove.sql', import.meta.url),
+      new URL('../supabase/migrations/20261217222920_streaklove.sql', import.meta.url),
       'utf8',
     ),
   );

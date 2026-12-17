@@ -16,7 +16,7 @@ Le serveur écoute sur cet ordinateur uniquement. L’application consulte péri
 
 ## Préparer la destination en ligne
 
-1. Créer un projet Supabase dédié. Dans **SQL Editor**, appliquer une seule fois [la migration SQL](migrations/202612170001_streaklove.sql). Vérifier que le bucket **streaklove-sealed** est privé et que les tables du schéma **streaklove** sont protégées par RLS. Les deux fonctions de l’API sont réservées au rôle serveur.
+1. Sur le projet StreakLove à Francfort, [la migration SQL](migrations/20261217222920_streaklove.sql) est déjà appliquée. Ne pas la rejouer. Pour une nouvelle instance, appliquer cette migration une seule fois sur un projet dédié. Vérifier que le bucket **streaklove-sealed** est privé et que les tables du schéma **streaklove** sont protégées par RLS. Les deux fonctions de l’API sont réservées au rôle serveur.
 2. Préparer sur le serveur et dans l’environnement temporaire de transfert les variables **SUPABASE_URL** et **SUPABASE_SECRET_KEY** (clé secrète commençant par sb_secret_). Ne pas les mettre dans un fichier versionné ou dans une variable VITE_. Dans Vercel, activer la clé secrète uniquement en production. Configurer **SUPABASE_PUBLISHABLE_KEY** pour les notifications Realtime. Conserver la variable d’activation de l’administrateur.
 3. Depuis la racine du dépôt, utiliser Node.js 24 et lancer `npm ci`, `npm test`, puis `npm run build`.
 
