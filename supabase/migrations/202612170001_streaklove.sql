@@ -20,11 +20,14 @@ alter table streaklove.app enable row level security;
 alter table streaklove.accounts enable row level security;
 alter table streaklove.couples enable row level security;
 revoke all on all tables in schema streaklove from public, anon, authenticated;
+grant usage on schema streaklove to service_role;
+grant select, update on streaklove.app to service_role;
+grant select, insert, update, delete on streaklove.accounts, streaklove.couples to service_role;
 
 -- One MVCC snapshot. Ordinary reads only need the owner's couple. A presence
 -- check never downloads the message history, calendar, photos or private keys.
 create function public.sl_read(session_hash text default null, presence_only boolean default false)
-returns jsonb language sql stable security definer set search_path = '' as $$
+returns jsonb language sql stable security invoker set search_path = '' as $$
   with viewer as (
     select a.id from streaklove.accounts a
     where session_hash is not null
@@ -55,7 +58,7 @@ $$;
 -- Only the importer can submit revision zero. Every edit compares revisions
 -- under the same row lock, including the media access and cleanup decisions.
 create function public.sl_commit(expected_revision bigint, snapshot jsonb, wake_topic text default null)
-returns boolean language plpgsql security definer set search_path = '' as $$
+returns boolean language plpgsql security invoker set search_path = '' as $$
 begin
   if jsonb_typeof(snapshot->'users') is distinct from 'array'
     or jsonb_typeof(snapshot->'pairs') is distinct from 'array'

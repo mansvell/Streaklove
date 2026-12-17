@@ -90,7 +90,7 @@ const target = supabaseStore({
 });
 
 before(async () => {
-  await sql.exec(`create role anon; create role authenticated; create role service_role;
+  await sql.exec(`create role anon; create role authenticated; create role service_role bypassrls;
     create schema storage;create table storage.buckets(id text primary key,name text,public boolean,
         file_size_limit bigint,allowed_mime_types text[]);
     create schema realtime; create table realtime.events(payload jsonb, event text, topic text, private boolean);
@@ -117,6 +117,9 @@ test('Supabase · aucune table privée ou fonction de transfert accessible au na
     }
   }
   assert.equal((await sql.query('select public from storage.buckets')).rows[0].public, false);
+  await sql.exec(
+    'grant usage on schema realtime to service_role; grant select, insert on realtime.events to service_role; set role service_role',
+  );
   await assert.rejects(target.read(), { status: 503 });
   assert.throws(() =>
     serverClient({
