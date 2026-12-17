@@ -31,7 +31,11 @@ export default async function handler(req, res) {
   } catch (e) {
     if (e.status && e.status >= 400 && e.status < 500)
       return res.status(e.status).json({ error: e.message });
-    console.error('Only', body.op?.slice(0, 20), e.name, e.statusCode, e.code);
+    if (e.storageUnavailable) {
+      res.setHeader('Retry-After', '60');
+      return res.status(503).json({ error: e.message });
+    }
+    console.error('Storage', body.op?.slice(0, 20), e.name, e.statusCode, e.code);
     return res.status(503).json({ error: 'Service momentanément indisponible. Réessayez.' });
   }
 }

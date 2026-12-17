@@ -318,6 +318,7 @@ function App() {
     [alert, notify] = useState(''),
     [bloom, showBloom] = useState(null),
     [offline, fail] = useState(false),
+    [listening, setListening] = useState(false),
     [loading, load] = useState(true);
   const { me, peer, pair, pushKey } = state;
   const privateKey = useRef(),
@@ -482,7 +483,7 @@ function App() {
       if (e.status === 401) {
         reset();
       } else {
-        fail(true);
+        fail(e.status === 503 ? 'storage' : true);
         dialog((m) => (m?.name === 'view' ? null : m));
       }
     } finally {
@@ -541,16 +542,33 @@ function App() {
       window.removeEventListener('online', refresh);
     };
   }, []);
+  const live = state.live;
+  useEffect(() => {
+    setListening(false);
+    if (!live || !pair) return;
+    let cancelled = false,
+      stop;
+    import('./realtime')
+      .then(({ listen }) => {
+        if (!cancelled) stop = listen(live, setListening, refresh);
+      })
+      .catch(() => {
+        if (!cancelled) setListening(false);
+      });
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [live?.topic, live?.url, live?.key, pair?.id]);
   useEffect(() => {
     if (!me && !offline) return;
-    const t = setInterval(
-      () => {
-        if (!document.hidden) refresh();
-      },
-      pair ? (tab === 'chat' ? 1700 : 6500) : 4500,
-    );
+    // Keep an occasional reconciliation even after the socket subscribes.
+    const delay = offline ? 60000 : listening ? 45000 : pair ? (tab === 'chat' ? 3500 : 10000) : 4500;
+    const t = setInterval(() => {
+      if (!document.hidden) refresh();
+    }, delay);
     return () => clearInterval(t);
-  }, [me?.id, offline, pair?.id, tab]);
+  }, [me?.id, offline, pair?.id, tab, listening]);
   useEffect(() => {
     if (!pair) return;
     const next = pair.items
@@ -619,7 +637,9 @@ function App() {
       <div className={tab === 'chat' ? 'chat-shell' : 'frame content'}>
         {offline && (
           <button className="offline" onClick={refresh}>
-            Connexion interrompue · Réessayer
+            {offline === 'storage'
+              ? 'Service temporairement indisponible · Réessayer'
+              : 'Connexion interrompue · Réessayer'}
           </button>
         )}
         {loading ? (

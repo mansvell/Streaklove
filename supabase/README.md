@@ -1,0 +1,24 @@
+# Transférer StreakLove vers Supabase
+
+Le site et son API restent sur Vercel. PostgreSQL conserve les comptes, les couples, les messages chiffrés et les métadonnées des surprises. Supabase Storage reçoit les fichiers chiffrés dans un bucket privé. Les identifiants, les mots de passe existants, les clés emballées et les sessions restent gérés par l’API de StreakLove. Supabase Auth ne contient donc pas les comptes de cette application.
+
+## Préparer la destination
+
+1. Créer un projet Supabase dédié. Dans **SQL Editor**, appliquer une seule fois [la migration SQL](migrations/202612170001_streaklove.sql). Vérifier que le bucket **streaklove-sealed** est privé et que les tables du schéma **streaklove** sont protégées par RLS. Les deux fonctions de l’API sont réservées au rôle serveur.
+2. Préparer sur le serveur et dans l’environnement temporaire de transfert les variables **SUPABASE_URL** et **SUPABASE_SECRET_KEY** (clé secrète commençant par sb_secret_). Ne pas les mettre dans un fichier versionné ou dans une variable VITE_. Dans Vercel, activer la clé secrète uniquement en production. Configurer **SUPABASE_PUBLISHABLE_KEY** pour les notifications Realtime. Conserver la variable d’activation de l’administrateur.
+3. Depuis la racine du dépôt, utiliser Node.js 24 et lancer `npm ci`, `npm test`, puis `npm run build`.
+
+## Transférer sans écraser de données
+
+1. Vérifier la lisibilité de l’ancien stockage avec `npm run migrate:supabase`. Cette commande ne modifie rien. Elle utilise le jeton serveur **BLOB_READ_WRITE_TOKEN**. Pour partir d’une sauvegarde complète, définir à la place **STREAKLOVE_BACKUP_DIR** sur un dossier privé contenant **v1/state.json** et **v1/sealed/**. Une archive de code ne contient pas ces données.
+2. Si Vercel Blob est suspendu, attendre le rétablissement de l’accès ou récupérer une sauvegarde complète. Ne pas initialiser de comptes de remplacement. Ne pas vider les données des navigateurs.
+3. Pour la bascule, déployer cette version avec **STREAKLOVE_STORAGE=maintenance** sur Vercel. Vérifier que les requêtes d’écriture sont bloquées et que les opérations précédentes sont terminées. Éviter les autres déploiements actifs sur le même stockage. Prévoir une interruption brève et surveiller les tâches planifiées.
+4. Sur la machine de transfert sécurisée, définir aussi **STREAKLOVE_STORAGE=maintenance** puis lancer `npm run migrate:supabase -- --apply`. Cette variable locale confirme le gel des écritures, elle ne l’active pas à distance. Le transfert vérifie les empreintes des fichiers copiés, l’état de la source et le contenu des tables après import. Il refuse une base déjà remplie. Une copie interrompue avant l’import SQL peut reprendre sans remplacer les fichiers existants. Une vidéo en cours d’envoi doit être renvoyée. Les médias expirés ne sont pas importés.
+5. Attendre **verified=true** et vérifier les compteurs. En cas d’échec après écriture SQL, ne pas relancer à l’aveugle. Garder la maintenance et comparer les copies.
+6. Déployer avec **STREAKLOVE_STORAGE=supabase**. Vérifier deux connexions, les messages, la lecture autorisée d’une surprise, le refus d’une ouverture anticipée et les notifications. Revoir les tâches d’expiration ou d’alerte qui ont échoué pendant l’interruption. Conserver l’origine en lecture seule le temps de valider la copie, puis traiter sa rétention séparément. Le script ne supprime aucun fichier source.
+
+La valeur **blob** désigne l’ancien stockage. Après des écritures sur Supabase, revenir à Blob ferait perdre les changements récents. En cas de problème, geler les écritures et réconcilier les données avant toute restauration.
+
+## Limites
+
+Les messages conservés uniquement sur un téléphone restent sur ce téléphone. Le canal Realtime transporte un signal vide qui invite l’application à relire l’API authentifiée. Les changements restent vérifiables par consultation périodique si le canal est indisponible. Les écritures comparent une révision globale pour cette petite instance personnelle. Vercel Queues, les notifications Web Push et les échanges éphémères du talkie-walkie restent indépendants de Supabase Storage.

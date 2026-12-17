@@ -30,6 +30,6 @@ npm test
 npm run build
 ```
 
-Für den vollständigen Betrieb sind ein privater Vercel Blob Store und Vercel Queues erforderlich. Der lokale Vite-Server allein stellt die API nicht bereit.
+Die [Migration zu Supabase](supabase/README.md) überträgt die Konten und Paar-Daten nach PostgreSQL und die verschlüsselten Medien in einen privaten Bucket. Vercel Functions und Vercel Queues bleiben im Einsatz. Der lokale Vite-Server allein stellt die API nicht bereit.
 
 [Einrichtung und Datenschutz auf Französisch](ANLEITUNG-FR.md)
