@@ -11,7 +11,7 @@ export function usePresence(pair, me, tab, point, partner) {
     set(null);
     direct(false);
     partner.current = null;
-    if (!pair) return;
+    if (!pair || tab === 'radio') return;
     const touch = tab === 'touch',
       leader = pair.members[0] === me.id;
     let closed = false,
