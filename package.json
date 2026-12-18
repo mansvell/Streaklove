@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "node scripts/check-production.mjs && vite build",
     "migrate:supabase": "node scripts/migrate-supabase.mjs",
     "test": "node --test tests/*.test.js",
     "school": "npm run build && node scripts/school.mjs",

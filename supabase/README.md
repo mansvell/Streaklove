@@ -2,6 +2,14 @@
 
 Le site et son API restent sur Vercel. PostgreSQL conserve les comptes, les couples, les messages chiffrés et les métadonnées des surprises. Supabase Storage reçoit les fichiers chiffrés dans un bucket privé. Les identifiants, les mots de passe existants, les clés emballées et les sessions restent gérés par l’API de StreakLove. Supabase Auth ne contient donc pas les comptes de cette application.
 
+## Instance en production
+
+StreakLove démarre sur une base neuve. Les données de test de Vercel Blob ne sont pas importées. Le site utilise uniquement Supabase et refuse de fonctionner si la configuration de stockage manque. Les comptes se trouvent dans **Table Editor → streaklove → accounts**, les couples dans **couples** et les médias chiffrés dans **Storage → streaklove-sealed**.
+
+Vercel signe chaque requête vers la fonction **streaklove-store** avec une clé Ed25519 réservée à la production (**STREAKLOVE_SIGNING_KEY**, PKCS#8 DER encodé en base64). La fonction vérifie la signature et la date avant de consulter la base. Elle utilise la clé serveur fournie par Supabase à son propre environnement. Seule la clé publique de vérification est versionnée. Pour une autre installation, générer une nouvelle paire et remplacer la clé publique dans la fonction. Déployer la fonction avec sa vérification de signature interne et sans vérification JWT. Configurer **SUPABASE_URL**, **SUPABASE_PUBLISHABLE_KEY** et **STREAKLOVE_STORAGE=supabase** sur Vercel. Le contrôle de production vérifie le stockage privé et la lecture limitée à une session avant publication.
+
+Les instructions de transfert ci-dessous concernent uniquement une autre instance encore vierge. La procédure de transfert utilise une clé serveur temporaire et échoue si la base est déjà initialisée.
+
 ## Exercice sur un ordinateur
 
 Le projet local **streaklove** utilise les conteneurs du CLI Supabase. Il démarre avec une base distincte et des clés générées au premier lancement. Il ne demande aucun compte cloud. Utiliser uniquement des données de test et garder les ports Docker privés.
@@ -29,7 +37,7 @@ Le serveur écoute sur cet ordinateur uniquement. L’application consulte péri
 5. Attendre **verified=true** et vérifier les compteurs. En cas d’échec après écriture SQL, ne pas relancer à l’aveugle. Garder la maintenance et comparer les copies.
 6. Déployer avec **STREAKLOVE_STORAGE=supabase**. Vérifier deux connexions, les messages, la lecture autorisée d’une surprise, le refus d’une ouverture anticipée et les notifications. Revoir les tâches d’expiration ou d’alerte qui ont échoué pendant l’interruption. Conserver l’origine en lecture seule le temps de valider la copie, puis traiter sa rétention séparément. Le script ne supprime aucun fichier source.
 
-La valeur **blob** désigne l’ancien stockage. Après des écritures sur Supabase, revenir à Blob ferait perdre les changements récents. En cas de problème, geler les écritures et réconcilier les données avant toute restauration.
+L’application ne prend plus en charge le mode **blob**. En cas de problème, geler les écritures et réconcilier les données avant toute restauration.
 
 ## Limites
 
